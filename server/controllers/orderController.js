@@ -6,7 +6,7 @@ import { calculatePricing } from "../utils/pricing.js";
 export const calculateOrderTotal = async (req, res, next) => {
   try {
     const { items } = req.body;
-    if (!items?.length) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.json({ subTotal: 0, shipping: 0, tax: 0, totalPrice: 0 });
     }
 
@@ -14,9 +14,16 @@ export const calculateOrderTotal = async (req, res, next) => {
     const products = await Product.find({ _id: { $in: productIds } });
 
     const orderItems = items.map(({ productId, quantity }) => {
+
       const product = products.find((p) => p._id.toString() === productId);
+      
       if (!product) throw new Error(`Product ${productId} not found`);
-      return { price: product.price, quantity };
+
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        throw new Error(`Quantity must be a whole number, 1 or more`);
+      } else if (product.countInStock < quantity) {
+        throw new Error(`Only ${product.countInStock} left for ${productId}`);
+      } else return { price: product.price, quantity };
     });
 
     const pricing = calculatePricing(orderItems);
@@ -31,7 +38,7 @@ export const checkoutWithCrypto = async (req, res, next) => {
     const { items } = req.body;
     const userId = req.userId;
 
-    if (!items?.length) {
+    if (!Array.isArray(items) || !items?.length) {
       return res.status(400).json({ message: "Cart is empty" });
     }
 

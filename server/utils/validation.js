@@ -73,25 +73,52 @@ function validateUser(data) {
   const validationStatus = {
     isValid: true,
     errors: [],
+    data: {},
   };
 
+  let normalizedUsername;
+  let normalizedEmail;
+
   // validate username
-  if (!username || typeof username !== "string" || username.trim().length < 5) {
+  if (!username || typeof username !== "string") {
     validationStatus.isValid = false;
-    validationStatus.errors.push("Username must be atleast 5 characters");
+    validationStatus.errors.push("Username must be at least 5 characters");
+  } else {
+    normalizedUsername = username.trim();
+
+    if (normalizedUsername.length < 5) {
+      validationStatus.isValid = false;
+      validationStatus.errors.push("Username must be at least 5 characters");
+    }
   }
 
   // validate email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!email || !emailRegex.test(email)) {
+
+  if (!email || typeof email !== "string") {
     validationStatus.isValid = false;
     validationStatus.errors.push("Please enter a valid Email");
+  } else {
+    normalizedEmail = email.trim().toLowerCase();
+
+    if (!emailRegex.test(normalizedEmail)) {
+      validationStatus.isValid = false;
+      validationStatus.errors.push("Please enter a valid Email");
+    }
   }
 
   // validate password
-  if (!password || password.length < 8) {
+  if (!password || typeof password !== "string" || password.length < 8) {
     validationStatus.isValid = false;
     validationStatus.errors.push("Password must be at least 8 characters");
+  }
+
+  if (validationStatus.isValid) {
+    validationStatus.data = {
+      username: normalizedUsername,
+      email: normalizedEmail,
+      password,
+    };
   }
 
   return validationStatus;

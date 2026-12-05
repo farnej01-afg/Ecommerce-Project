@@ -1,9 +1,8 @@
-import { useState, useRef } from "react";
-import emailjs from "@emailjs/browser";
+import { useState } from "react";
 import PageTransition from "../components/ui/slider";
 import { Button } from "@/components/ui/button";
+import ShortMessageModal from "@/components/common/shortMsgForm"
 import "animate.css";
-import { toast } from "react-toastify";
 
 const GlassPanel = ({ children, className = "" }) => (
   <div
@@ -26,46 +25,8 @@ const locations = [
 ];
 
 const Contact = () => {
-  const formRef = useRef();
-  const [isSending, setIsSending] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
-
-  const [material, setMaterial] = useState("");
-  const [size, setSize] = useState("");
-
-  const materials = [
-    "Handmade Carpet",
-    "Silk Carpet",
-    "Killim",
-    "Natural-dyed Wool",
-  ];
-  const sizes = ["3' x 5'", "5' x 8'", "8' x 10'", "Custom size"];
-
-  const sendInquiry = (e) => {
-    e.preventDefault();
-    setIsSending(true);
-
-    emailjs
-      .sendForm(
-        "service_k23wcrs",
-        "template_c7t5bsl",
-        formRef.current,
-        "Z7Ik-rctvOft2LPPP",
-      )
-      .then(
-        () => {
-          toast.success("Message sent Successfully!");
-          formRef.current.reset();
-          setMaterial("");
-          setSize("");
-          setIsSending(false);
-        },
-        (err) => {
-          toast.error("Failed to send the message, please try again!");
-          setIsSending(false);
-        },
-      );
-  };
+  const [showShortMessageModal, setShowShortMessageModal] = useState(false);
 
   return (
     <>
@@ -74,6 +35,10 @@ const Contact = () => {
           words={["Lets Talk About Your Carpet"]}
           onComplete={() => setShowIntro(false)}
         />
+      )}
+
+      {showShortMessageModal && (
+        <ShortMessageModal onClose={() => setShowShortMessageModal(false)} />
       )}
 
       <div className="container overflow-x-hidden">
@@ -89,115 +54,18 @@ const Contact = () => {
           </h3>
         </section>
 
-        {/* Form + Direct contact */}
+        {/* Email composer + Direct contact */}
         <section className="min-w-full bg-zinc-950 text-white py-16 sm:py-24 px-4">
           <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-8 max-w-6xl mx-auto items-start">
-            {/* Inquiry form */}
-            <form ref={formRef} onSubmit={sendInquiry}>
-              <GlassPanel className="p-6 md:p-10">
-                <h2 className="font-semibold text-2xl sm:text-3xl tracking-tight">
-                  Start an order inquiry
-                </h2>
-                <p className="text-zinc-400 text-sm mt-2 leading-relaxed">
-                  This isn't a support ticket — it goes straight to the weaving
-                  team who'll size and price it with you.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-8">
-                  <div className="flex flex-col gap-2">
-                    <label className="text-zinc-400 text-sm font-medium">
-                      Full name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Your name"
-                      className="bg-white/4 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-amber-500/40 focus:bg-white/6 focus:ring-2 focus:ring-amber-500/10 w-full"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label className="text-zinc-400 text-sm font-medium">
-                      Phone or WhatsApp
-                    </label>
-                    <input
-                      type="text"
-                      name="email"
-                      placeholder="+93 xx xxx xxxx"
-                      className="bg-white/4 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-amber-500/40 focus:bg-white/6 focus:ring-2 focus:ring-amber-500/10 w-full"
-                    />
-                  </div>
-                </div>
-
-                {/* Hidden inputs to feed button selection values into EmailJS form submission */}
-                <input type="hidden" name="material" value={material} />
-                <input type="hidden" name="size" value={size} />
-
-                <div className="flex flex-col gap-2 mt-6">
-                  <label className="text-zinc-400 text-sm font-medium">
-                    Preferred material
-                  </label>
-                  <div className="flex gap-2.5 flex-wrap">
-                    {materials.map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setMaterial(m)}
-                        className={`px-4 py-2 rounded-full border text-sm font-medium transition-all cursor-pointer ${
-                          material === m
-                            ? "border-amber-500/60 bg-amber-500/15 text-amber-50 shadow-[0_0_0_1px_rgba(245,158,11,0.15)]"
-                            : "border-white/10 bg-white/3 text-zinc-300 hover:border-white/20 hover:bg-white/6 hover:text-white"
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2 mt-6">
-                  <label className="text-zinc-400 text-sm font-medium">
-                    Approximate size
-                  </label>
-                  <div className="flex gap-2.5 flex-wrap">
-                    {sizes.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setSize(s)}
-                        className={`px-4 py-2 rounded-full border text-sm font-medium transition-all cursor-pointer ${
-                          size === s
-                            ? "border-amber-500/60 bg-amber-500/15 text-amber-50 shadow-[0_0_0_1px_rgba(245,158,11,0.15)]"
-                            : "border-white/10 bg-white/3 text-zinc-300 hover:border-white/20 hover:bg-white/6 hover:text-white"
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2 mt-6">
-                  <label className="text-zinc-400 text-sm font-medium">
-                    Tell us about the space
-                  </label>
-                  <textarea
-                    rows={4}
-                    name="description"
-                    placeholder="Room type, colors you're drawn to, any pattern references..."
-                    className="bg-white/4 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors resize-none focus:border-amber-500/40 focus:bg-white/6 focus:ring-2 focus:ring-amber-500/10 w-full"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={isSending}
-                  variant="secondary"
-                  className="mt-8 py-5 px-8 rounded-full cursor-pointer w-full sm:w-fit font-medium shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)] transition-transform hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100"
-                >
-                  {isSending ? "Sending..." : "Send inquiry"}
-                </Button>
-              </GlassPanel>
-            </form>
+            {/* TODO: real email composer UI goes here */}
+            <GlassPanel className="p-6 md:p-10">
+              <h2 className="font-semibold text-2xl sm:text-3xl tracking-tight">
+                Email us directly
+              </h2>
+              <p className="text-zinc-400 text-sm mt-2 leading-relaxed">
+                Email composer coming soon.
+              </p>
+            </GlassPanel>
 
             {/* Direct contact + WhatsApp */}
             <div className="flex flex-col gap-6">
@@ -232,13 +100,16 @@ const Contact = () => {
                 </h3>
                 <p className="text-zinc-300 text-sm mt-2 wrap-break-word">
                   orders@baraticarpets.com
-                  <br />
-                  or you can just:
                 </p>
-                <div className="flex gap-5">
-                <Button variant="secondary"
-                  className="mt-8 py-5 px-8 rounded-full cursor-pointer w-full sm:w-fit font-medium shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)] transition-transform hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100">Send a short message</Button>
-                </div>
+
+                <Button
+                  onClick={() => setShowShortMessageModal(true)}
+                  variant="ghost"
+                  className="mt-4 py-5 px-7 rounded-full border border-white/15 hover:bg-white hover:text-black cursor-pointer w-full sm:w-fit font-medium transition-colors"
+                >
+                  Send a short message
+                </Button>
+
                 <div className="h-px bg-white/10 my-5" />
                 <h3 className="font-semibold text-lg sm:text-xl tracking-tight">
                   Phone

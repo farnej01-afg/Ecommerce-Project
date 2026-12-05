@@ -15,14 +15,15 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    const { username, email, password } = req.body;
+    const { username, email, password } = validation.data;
+
 
     const existingUser = await User.findOne({
-      $or: [{ email }, { username }],
+      $or: [{ username }, { email }],
     });
 
     if (existingUser) {
-      return res.status(400).json({
+      return res.status(409).json({
         message: "User already exists",
       });
     }
@@ -30,8 +31,8 @@ const registerUser = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
-      username,
-      email,
+      username: username,
+      email: email,
       password: hashedPassword,
     });
 
@@ -48,6 +49,13 @@ const registerUser = async (req, res, next) => {
       token: token,
     });
   } catch (err) {
+    
+    // 11000 is the mongoDB duplicate error-code
+    if (err.code === 11000) {
+      return res.status(409).json({
+        message: "User already exists",
+      });
+    }
     next(err);
   }
 };

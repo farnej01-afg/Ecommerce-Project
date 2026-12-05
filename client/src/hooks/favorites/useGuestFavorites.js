@@ -17,6 +17,7 @@ export function useGuestFavorites() {
     setFavoritesIds((prev) => {
       if (prev.includes(productId)) return prev;
       const updated = [...prev, productId];
+      
       setGuestFavoriteIds(updated);
       return updated;
     });

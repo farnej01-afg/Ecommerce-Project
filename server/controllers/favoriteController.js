@@ -8,7 +8,7 @@ const addToFavorite = async (req, res, next) => {
     const favItem = await Favorite.findOneAndUpdate(
       { user: userId },
       { $addToSet: { products: productId } },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     ).populate("products");
 
     res.status(200).json(favItem);
@@ -25,7 +25,7 @@ const removeFavorite = async (req, res, next) => {
     const removedFavItem = await Favorite.findOneAndUpdate(
       { user: userId },
       { $pull: { products: productId } },
-      { new: true },
+      { returnDocument: "after" },
     ).populate("products");
     if (!removedFavItem) {
       return res.status(404).json({

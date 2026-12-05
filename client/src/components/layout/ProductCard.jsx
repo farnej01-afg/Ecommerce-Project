@@ -39,6 +39,9 @@ export default function ProductCard({ product }) {
 
     if (nextState) {
       addFavorites(product._id, {
+        onSuccess:()=> {
+          toast.success("added to favorites successfully!");
+        } ,
         onError: () => {
           setIsWishlisted(false);
           toast.error("Couldn't add to favorites");
