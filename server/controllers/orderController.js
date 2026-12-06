@@ -14,15 +14,14 @@ export const calculateOrderTotal = async (req, res, next) => {
     const products = await Product.find({ _id: { $in: productIds } });
 
     const orderItems = items.map(({ productId, quantity }) => {
-
       const product = products.find((p) => p._id.toString() === productId);
-      
+
       if (!product) throw new Error(`Product ${productId} not found`);
 
       if (!Number.isInteger(quantity) || quantity < 1) {
         throw new Error(`Quantity must be a whole number, 1 or more`);
       } else if (product.countInStock < quantity) {
-        throw new Error(`Only ${product.countInStock} left for ${productId}`);
+        throw new Error(`Only ${product.countInStock} left for ${product.name}`);
       } else return { price: product.price, quantity };
     });
 
@@ -38,7 +37,7 @@ export const checkoutWithCrypto = async (req, res, next) => {
     const { items } = req.body;
     const userId = req.userId;
 
-    if (!Array.isArray(items) || !items?.length) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: "Cart is empty" });
     }
 
@@ -47,9 +46,12 @@ export const checkoutWithCrypto = async (req, res, next) => {
 
     const orderItems = items.map(({ productId, quantity }) => {
       const product = products.find((p) => p._id.toString() === productId);
+
       if (!product) throw new Error(`Product ${productId} not found`);
-      if (product.stock < quantity)
-        throw new Error(`Insufficent stock for ${product.name}`);
+      if (!Number.isInteger(quantity) || quantity < 1)
+        throw new Error(`Quantity must be a whole number, 1 or more`);
+      if (product.countInStock < quantity)
+        throw new Error(`Insufficient stock for ${product.name}`);
       return {
         product: product._id,
         name: product.name,
