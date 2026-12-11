@@ -2,8 +2,8 @@ import crypto from "crypto";
 import Order from "../models/Order.js";
 
 function sortObject(obj) {
-  return Object.keys(obj)
-    .sort()
+  return Object.keys(obj) 
+    .sort() 
     .reduce((result, key) => {
       result[key] =
         obj[key] && typeof obj[key] === "object"

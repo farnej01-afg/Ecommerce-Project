@@ -124,4 +124,29 @@ function validateUser(data) {
   return validationStatus;
 }
 
-export { validateProduct, validateUser };
+function validatePayment(order, payload) {
+  const validationStatus = {
+    isValid: true,
+    errors: [],
+  };
+
+  const { totalPrice, crypto } = order;
+
+  const {
+    order_id: orderId,
+    payment_id: paymentId,
+    payment_status: paymentStatus,
+    pay_currency: payCurrency,
+    pay_amount: payAmount,
+    actually_paid: actuallyPaid,
+  } = payload;
+
+  if (payAmount !== totalPrice) {
+    validationStatus.isValid = false;
+    validationStatus.errors.push(
+      "Payment amount does not match the order's total amount!",
+    );
+  }
+}
+
+export { validateProduct, validateUser, validatePayment };
