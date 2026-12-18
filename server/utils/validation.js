@@ -136,17 +136,31 @@ function validatePayment(order, payload) {
     order_id: orderId,
     payment_id: paymentId,
     payment_status: paymentStatus,
+    price_amount: priceAmount,
+    price_currency: priceCurrency,
     pay_currency: payCurrency,
     pay_amount: payAmount,
     actually_paid: actuallyPaid,
   } = payload;
 
-  if (payAmount !== totalPrice) {
+  if (Number(totalPrice) !== Number(priceAmount)) {
     validationStatus.isValid = false;
     validationStatus.errors.push(
       "Payment amount does not match the order's total amount!",
     );
   }
+
+  if (Number(actuallyPaid) < Number(payAmount)) {
+    validationStatus.isValid = false;
+    validationStatus.errors.push("Paid amount does not match the pay amount!");
+  }
+
+  if (!priceCurrency || priceCurrency.toLowerCase() !== "usd") {
+    validationStatus.isValid = false;
+    validationStatus.errors.push("Payment currency must be in USD!");
+  }
+
+  return validationStatus;
 }
 
 export { validateProduct, validateUser, validatePayment };

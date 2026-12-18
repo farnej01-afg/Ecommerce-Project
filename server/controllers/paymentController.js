@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import Order from "../models/Order.js";
+import { validatePayment } from "../utils/validation.js";
 
 function sortObject(obj) {
-  return Object.keys(obj) 
-    .sort() 
+  return Object.keys(obj)
+    .sort()
     .reduce((result, key) => {
       result[key] =
         obj[key] && typeof obj[key] === "object"
@@ -58,9 +59,15 @@ export const cryptoWebHook = async (req, res, next) => {
     }
 
     if (paymentStatus === "finished") {
-      order.status = "paid";
-      order.isPaid = true;
-      order.paidAt = new Date();
+      const validation = validatePayment(order, payload);
+      if (validation.isValid) {
+        order.status = "paid";
+        order.isPaid = true;
+        order.paidAt = new Date();
+      } else {
+        console.error("Payment validation failed:", validation.errors);
+        order.status = "payment_failed";
+      }
     } else if (paymentStatus === "failed" || paymentStatus === "expired") {
       order.status = "payment_failed";
     }
