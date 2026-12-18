@@ -15,12 +15,40 @@ function sortObject(obj) {
 }
 
 function verifySignature(rawBody, signatureHeader) {
-  const parsed = JSON.parse(rawBody);
+  if (
+    !rawBody ||
+    !signatureHeader ||
+    typeof signatureHeader !== "string" ||
+    !/^[a-f0-9]{128}$/i.test(signatureHeader)
+  ) {
+    return false;
+  }
+
+  let parsed;
+
+  try {
+    parsed = JSON.parse(rawBody);
+    if (typeof parsed !== "object" || parsed === null) {
+      console.error("Invalid JSON in webhook: not an object");
+      return false;
+    }
+  } catch (err) {
+    console.error("Invalid JSON in webhook:", err.message);
+    return false;
+  }
+
   const sorted = sortObject(parsed);
+
   const hmac = crypto.createHmac("sha512", process.env.NOWPAYMENTS_IPN_SECRET);
+
   hmac.update(JSON.stringify(sorted));
+
   const expected = hmac.digest("hex");
-  return expected === signatureHeader;
+
+  const expectedBuffer = Buffer.from(expected, "hex");
+  const signatureBuffer = Buffer.from(signatureHeader, "hex");
+
+  return crypto.timingSafeEqual(expectedBuffer, signatureBuffer);
 }
 
 export const cryptoWebHook = async (req, res, next) => {
