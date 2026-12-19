@@ -21,16 +21,16 @@ app.use(
   }),
 );
 
-
-app.use(express.json());
-app.use(logger);
-
 // Crypto webhook
 app.post(
   "/api/payments/crypto/webhook",
   express.raw({ type: "application/json" }),
   cryptoWebHook,
 );
+
+app.use(express.json());
+app.use(logger);
+
 // Routes
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
