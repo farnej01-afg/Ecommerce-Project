@@ -14,12 +14,6 @@ const createProductSchema = z.object({
   category: z.string().regex(/^[0-9a-fA-F]{24}$/),
   color: z.string().min(1).max(30),
   isVisible: z.boolean().default(true),
-  images: z.array(
-    z.object({
-      url: z.url(),
-      publicId: z.string().min(1),
-    }),
-  ),
 });
 
 const updateProductSchema = createProductSchema.partial();

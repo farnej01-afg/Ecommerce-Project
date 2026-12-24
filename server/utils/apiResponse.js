@@ -1,4 +1,4 @@
-export const successResponse = (
+const successResponse = (
   res,
   { statusCode = 200, message = "Success", data = null } = {},
 ) => {
@@ -9,7 +9,7 @@ export const successResponse = (
   });
 };
 
-export const errorResponse = (
+const errorResponse = (
   res,
   { statusCode = 500, message = "Internal server error", errors = null } = {},
 ) => {
@@ -19,3 +19,5 @@ export const errorResponse = (
     errors,
   });
 };
+
+export { successResponse, errorResponse };

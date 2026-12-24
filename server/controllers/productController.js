@@ -1,31 +1,11 @@
 import Product from "../models/Product.js";
-import { validateProduct } from "../utils/validation.js";
 import cloudinary from "../config/cloudinary.js";
-
-// takes info and send it to database
+import { errorResponse, successResponse } from "../utils/apiResponse.js";
+// takes info and creates a product
 const createProduct = async (req, res, next) => {
   try {
-    // convert incoming form-data strings to numbers before validating
-    const price = Number(req.body.price);
-    const countInStock = Number(req.body.countInStock);
-
-    console.log("BODY: ", req.body);
-    console.log("FILES:", req.files);
-    const validation = validateProduct({
-      ...req.body,
-      price,
-      countInStock,
-    });
-
-    if (!validation.isValid) {
-      return res.status(400).json({
-        message: "Validation failed",
-        errors: validation.errors,
-      });
-    }
-
-    // only destructure the fields we haven't already converted
-    const { name, description, category, color } = req.body;
+    const { name, price, description, countInStock, category, color } =
+      req.validated;
 
     const images = (req.files || []).map((file) => ({
       url: file.path,
@@ -42,13 +22,17 @@ const createProduct = async (req, res, next) => {
       images,
     });
 
-    res.status(201).json(product);
+    return successResponse(res, {
+      statusCode: 201,
+      message: "product created successfully",
+      data: product,
+    });
   } catch (err) {
     next(err);
   }
 };
 
-// get all products for admin
+// get all products for admin only
 const getProducts = async (req, res, next) => {
   try {
     const products = await Product.find({}).populate("category");
@@ -60,7 +44,6 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-// get all products for users view
 const getActiveProducts = async (req, res, next) => {
   try {
     const activeProducts = await Product.find({ isVisible: true }).populate(
@@ -87,7 +70,6 @@ const getSingleProduct = async (req, res, next) => {
   }
 };
 
-// gets single product for users
 const getSingleActiveProduct = async (req, res, next) => {
   try {
     const singleProduct = await Product.findOne({
@@ -107,7 +89,6 @@ const getSingleActiveProduct = async (req, res, next) => {
   }
 };
 
-// updates a single product
 const updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -188,18 +169,20 @@ const toggleVisibility = async (req, res, next) => {
     const product = await Product.findById(id);
 
     if (!product) {
-      return res.status(404).json({ message: "Product not found!" });
+      return errorResponse(res, {
+        statusCode: "404",
+        message: "Product not found!",
+      });
     }
 
     product.isVisible = !product.isVisible;
     await product.save();
 
-    res.status(200).json(product);
+    return successResponse(res, { statusCode: 200, data: product });
   } catch (err) {
     next(err);
   }
 };
-// eventually have more functions to deal with this product
 
 export {
   createProduct,
