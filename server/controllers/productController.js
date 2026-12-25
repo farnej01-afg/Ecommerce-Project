@@ -106,6 +106,7 @@ const updateProduct = async (req, res, next) => {
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
+      runValidators: true,
     });
 
     if (!updatedProduct) {
@@ -137,6 +138,7 @@ const quickUpdateProduct = async (req, res, next) => {
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
+      runValidators: true,
     });
 
     if (!updatedProduct) {
