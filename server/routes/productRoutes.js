@@ -34,10 +34,10 @@ router.post(
 router.get("/", authMiddleware, requireRole("admin"), getProducts);
 // all products for users
 router.get("/active", getActiveProducts);
-// single product route for admin
-router.get("/:id", authMiddleware, requireRole("admin"), getSingleProduct);
 // single product route for users
 router.get("/active/:id", getSingleActiveProduct);
+// single product route for admin
+router.get("/:id", authMiddleware, requireRole("admin"), getSingleProduct);
 // update product
 router.patch(
   "/:id",
@@ -51,6 +51,7 @@ router.patch(
   "/:id/quick-update",
   authMiddleware,
   requireRole("admin", "seller"),
+  validateRequest(updateProductSchema),
   quickUpdateProduct,
 );
 // changes the product visibility

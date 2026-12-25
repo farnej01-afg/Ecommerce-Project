@@ -37,20 +37,7 @@ const getProducts = async (req, res, next) => {
   try {
     const products = await Product.find({}).populate("category");
 
-    res.status(200).json(products);
-  } catch (err) {
-    console.log(err);
-    next(err);
-  }
-};
-
-const getActiveProducts = async (req, res, next) => {
-  try {
-    const activeProducts = await Product.find({ isVisible: true }).populate(
-      "category",
-    );
-
-    res.status(200).json(activeProducts);
+    return successResponse(res, { statusCode: 200, data: products });
   } catch (err) {
     next(err);
   }
@@ -61,10 +48,32 @@ const getSingleProduct = async (req, res, next) => {
     const singleProduct = await Product.findById(req.params.id);
 
     if (!singleProduct) {
-      return res.status(404).json({ message: "Product not found" });
+      return errorResponse(res, {
+        statusCode: 404,
+        message: "Product not found!",
+      });
     }
 
-    res.status(200).json(singleProduct);
+    return successResponse(res, { statusCode: 200, data: singleProduct });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getActiveProducts = async (req, res, next) => {
+  try {
+    const activeProducts = await Product.find({ isVisible: true }).populate(
+      "category",
+    );
+
+    if (!activeProducts) {
+      return errorResponse(res, {
+        statusCode: 404,
+        message: "Products not found",
+      });
+    }
+
+    return successResponse(res, { statusCode: 200, data: activeProducts });
   } catch (err) {
     next(err);
   }
@@ -78,12 +87,13 @@ const getSingleActiveProduct = async (req, res, next) => {
     });
 
     if (!singleProduct) {
-      return res.status(404).json({
-        message: "Product not found",
+      return errorResponse(res, {
+        statusCode: 404,
+        message: "Product not found!",
       });
     }
 
-    res.status(200).json(singleProduct);
+    return successResponse(res, { statusCode: 200, data: singleProduct });
   } catch (err) {
     next(err);
   }
@@ -92,21 +102,22 @@ const getSingleActiveProduct = async (req, res, next) => {
 const updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+    const updateData = req.validated;
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
     });
 
     if (!updatedProduct) {
-      return res.status(404).json({
+      return errorResponse(res, {
+        statusCode: 404,
         message: "Product not found!",
       });
     }
 
-    res.status(200).json(updatedProduct);
+    return successResponse(res, { statusCode: 200, data: updatedProduct });
   } catch (err) {
-    // res.status(500).json({ message: err.message });
+    console.error(err.message);
     next(err);
   }
 };
@@ -114,23 +125,27 @@ const updateProduct = async (req, res, next) => {
 const quickUpdateProduct = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { price, countInStock } = req.body;
+    const { price, countInStock } = req.validated;
 
     const updateData = {};
-    if (price !== undefined) updateData.price = Number(price);
-    if (countInStock !== undefined)
-      updateData.countInStock = Number(countInStock);
+
+    if (price !== undefined) updateData.price = price;
+
+    if (countInStock !== undefined) {
+      updateData.countInStock = countInStock;
+    }
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
     });
 
     if (!updatedProduct) {
-      return res.status(404).json({
+      return errorResponse(res, {
+        statusCode: 404,
         message: "Product not found!",
       });
     }
-    res.status(200).json(updatedProduct);
+    return successResponse(res, { statusCode: 200, data: updatedProduct });
   } catch (err) {
     next(err);
   }
@@ -141,7 +156,8 @@ const deleteProduct = async (req, res, next) => {
     const deletedProduct = await Product.findByIdAndDelete(req.params.id);
 
     if (!deletedProduct) {
-      return res.status(404).json({
+      return errorResponse(res, {
+        statusCode: 404,
         message: "Product not found!",
       });
     }
@@ -154,9 +170,10 @@ const deleteProduct = async (req, res, next) => {
       );
     }
 
-    res.status(200).json({
+    return successResponse(res, {
+      statusCode: 200,
       message: "Product deleted successfully",
-      deletedProduct: deletedProduct,
+      data: deletedProduct,
     });
   } catch (err) {
     next(err);
@@ -170,7 +187,7 @@ const toggleVisibility = async (req, res, next) => {
 
     if (!product) {
       return errorResponse(res, {
-        statusCode: "404",
+        statusCode: 404,
         message: "Product not found!",
       });
     }
