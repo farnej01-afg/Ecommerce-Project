@@ -14,6 +14,7 @@ import { uploadProductImages } from "../middleware/upload.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import {
   createProductSchema,
+  quickUpdateProductSchema,
   updateProductSchema,
 } from "../schemas/product.schema.js";
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -51,7 +52,7 @@ router.patch(
   "/:id/quick-update",
   authMiddleware,
   requireRole("admin", "seller"),
-  validateRequest(updateProductSchema),
+  validateRequest(quickUpdateProductSchema),
   quickUpdateProduct,
 );
 // changes the product visibility

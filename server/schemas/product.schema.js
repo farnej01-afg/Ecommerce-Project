@@ -16,6 +16,18 @@ const createProductSchema = z.object({
   isVisible: z.boolean().default(true),
 });
 
-const updateProductSchema = createProductSchema.partial();
+const updateProductSchema = createProductSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field should be provided!",
+  });
 
-export { createProductSchema, updateProductSchema };
+const quickUpdateProductSchema = z
+  .object({
+    price: z.coerce.number().positive(),
+    countInStock: z.coerce.number().int().nonnegative(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field should be provided!",
+  });
+export { createProductSchema, updateProductSchema, quickUpdateProductSchema };
