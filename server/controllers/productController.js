@@ -1,18 +1,27 @@
 import Product from "../models/Product.js";
 import cloudinary from "../config/cloudinary.js";
 import { errorResponse, successResponse } from "../utils/apiResponse.js";
+
 // takes info and creates a product
 const createProduct = async (req, res, next) => {
   try {
-    const { name, price, description, countInStock, category, color } =
-      req.validated;
+    const {
+      name,
+      price,
+      description,
+      countInStock,
+      category,
+      color,
+      discount,
+      isVisible,
+    } = req.validated;
 
     const images = (req.files || []).map((file) => ({
       url: file.path,
       publicId: file.filename,
     }));
 
-    const product = await Product.create({
+    const productData = {
       name,
       price,
       description,
@@ -20,7 +29,16 @@ const createProduct = async (req, res, next) => {
       category,
       color,
       images,
-    });
+    };
+
+    if (discount.percentage !== 0 || discount.isActive !== false) {
+      productData.discount = discount;
+    }
+    if (isVisible !== true) {
+      productData.isVisible = isVisible;
+    }
+
+    const product = await Product.create(productData);
 
     return successResponse(res, {
       statusCode: 201,
@@ -32,7 +50,6 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-// get all products for admin only
 const getProducts = async (req, res, next) => {
   try {
     const products = await Product.find({}).populate("category");
@@ -167,7 +184,7 @@ const deleteProduct = async (req, res, next) => {
     if (deletedProduct.images?.length) {
       await Promise.all(
         deletedProduct.images.map((img) => {
-          cloudinary.uploader.destroy(img.publicId);
+          return cloudinary.uploader.destroy(img.publicId);
         }),
       );
     }

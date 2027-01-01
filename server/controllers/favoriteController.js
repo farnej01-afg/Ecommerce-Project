@@ -1,9 +1,10 @@
 import Favorite from "../models/FavoriteItem.js";
+import { errorResponse, successResponse } from "../utils/apiResponse.js";
 
 const addToFavorite = async (req, res, next) => {
   try {
     const userId = req.userId;
-    const { productId } = req.params;
+    const productId = req.params.id;
 
     const favItem = await Favorite.findOneAndUpdate(
       { user: userId },
@@ -11,7 +12,11 @@ const addToFavorite = async (req, res, next) => {
       { returnDocument: "after", upsert: true },
     ).populate("products");
 
-    res.status(200).json(favItem);
+    return successResponse(res, {
+      statusCode: 200,
+      message: "product added to favorite successfully",
+      data: favItem,
+    });
   } catch (err) {
     next(err);
   }
@@ -20,7 +25,7 @@ const addToFavorite = async (req, res, next) => {
 const removeFavorite = async (req, res, next) => {
   try {
     const userId = req.userId;
-    const { productId } = req.params;
+    const productId = req.params.id;
 
     const removedFavItem = await Favorite.findOneAndUpdate(
       { user: userId },
@@ -32,7 +37,11 @@ const removeFavorite = async (req, res, next) => {
         message: "Product not found!",
       });
     }
-    res.status(200).json(removedFavItem);
+    return successResponse(res, {
+      statusCode: 200,
+      message: "product removed from favorite",
+      data: removedFavItem,
+    });
   } catch (err) {
     next(err);
   }
@@ -46,7 +55,10 @@ const getFavItem = async (req, res, next) => {
       "products",
     );
 
-    res.status(200).json(favorite?.products || []);
+    return successResponse(res, {
+      statusCode: 200,
+      data: favorite?.products || [],
+    });
   } catch (err) {
     next(err);
   }
